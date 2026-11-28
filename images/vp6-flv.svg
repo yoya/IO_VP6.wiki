@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 300" width="780" height="300" font-family="sans-serif" font-size="12">
+  <rect width="780" height="300" fill="#fff"/>
+  <text x="20" y="26" font-size="15" font-weight="bold" fill="#222">FLV と SWF の中の VP6 フレーム</text>
+  <text x="20" y="56" fill="#333" font-weight="bold">FLV のビデオタグ (CodecID 4: VP6)</text>
+  <g stroke="#333">
+    <rect x="20"  y="66" width="150" height="40" fill="#e8e8e8"/>
+    <rect x="170" y="66" width="90" height="40" fill="#ffe2b8"/>
+    <rect x="260" y="66" width="90" height="40" fill="#d6f0d0"/>
+    <rect x="350" y="66" width="410" height="40" fill="#cfe3ff"/>
+  </g>
+  <g fill="#222" text-anchor="middle">
+    <text x="95" y="84">タグヘッダ (11)</text><text x="95" y="99" font-size="10">種類 9、大きさ、時刻</text>
+    <text x="215" y="84">種類と ID</text><text x="215" y="99" font-family="monospace" font-size="11">14</text>
+    <text x="305" y="84">切り取り量</text><text x="305" y="99" font-family="monospace" font-size="11">24</text>
+    <text x="555" y="84">VP6 フレーム</text><text x="555" y="99" font-family="monospace" font-size="11">58 46 03 04 03 04 22 6a e8 …</text>
+  </g>
+  <text x="20" y="124" fill="#666" font-size="11">14: 上位 4 ビットがフレームの種類 (1: キー)、下位 4 ビットが CodecID (4)。24: 幅から 2、高さから 4 を引いて表示 (64x48 → 62x44)</text>
+  <text x="20" y="158" fill="#333" font-weight="bold">FLV のビデオタグ (CodecID 5: アルファ付き VP6)</text>
+  <g stroke="#333">
+    <rect x="20"  y="168" width="110" height="40" fill="#e8e8e8"/>
+    <rect x="130" y="168" width="50" height="40" fill="#ffe2b8"/>
+    <rect x="180" y="168" width="50" height="40" fill="#d6f0d0"/>
+    <rect x="230" y="168" width="110" height="40" fill="#fff6cc"/>
+    <rect x="340" y="168" width="220" height="40" fill="#cfe3ff"/>
+    <rect x="560" y="168" width="200" height="40" fill="#eadcff"/>
+  </g>
+  <g fill="#222" text-anchor="middle">
+    <text x="75" y="192">タグヘッダ</text>
+    <text x="155" y="192" font-family="monospace" font-size="11">15</text>
+    <text x="205" y="192" font-family="monospace" font-size="11">24</text>
+    <text x="285" y="184">アルファの位置</text><text x="285" y="199" font-family="monospace" font-size="11">00 00 d2 = 210</text>
+    <text x="450" y="184">色の VP6 フレーム</text><text x="450" y="199" font-size="11">210 バイト</text>
+    <text x="660" y="184">アルファの VP6 フレーム</text><text x="660" y="199" font-size="11">残り</text>
+  </g>
+  <text x="20" y="242" fill="#333" font-weight="bold">SWF の VideoFrame タグ</text>
+  <text x="20" y="264" fill="#333">切り取り量のバイトは無く、VP6 フレームがそのまま入る。アルファ付き (CodecID 5) は</text>
+  <text x="20" y="282" fill="#333">「アルファの位置 (3 バイト)、色のフレーム、アルファのフレーム」</text>
+</svg>

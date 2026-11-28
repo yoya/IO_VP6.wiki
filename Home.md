@@ -42,6 +42,7 @@ composer を使わない場合は、IO_VP6 と IO_Bit の `IO` を PHP の inclu
 | [設計](https://github.com/yoya/IO_VP6/wiki/Design) | クラスの構成、データの構造、parse の流れ、エラー時の挙動、既知の制限 |
 | [利用方](https://github.com/yoya/IO_VP6/wiki/Usage) | ヘッダを読む・EA コンテナから取り出す・エラーを扱うコード例と、`sample/vp6dump.php` の使い方 |
 | [機能](https://github.com/yoya/IO_VP6/wiki/API) | プロパティとメソッドの一覧 |
+| [VP6 形式](https://github.com/yoya/IO_VP6/wiki/Format) | VP6 の構造の解説 (入門から実務まで、図付き) |
 
 # テスト
 

@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 334" width="780" height="334" font-family="sans-serif" font-size="12">
+  <rect width="780" height="334" fill="#fff"/>
+  <text x="20" y="26" font-size="15" font-weight="bold" fill="#222">VP6 フレームの先頭 (sample.vp6 の最初のキーフレーム)</text>
+  <text x="20" y="46" fill="#666" font-size="11">上の数字はフレームの先頭からのバイト位置。左が最上位ビット</text>
+  <text x="108" y="64" text-anchor="middle" font-size="10" fill="#666">0</text>
+  <rect x="20" y="70" width="22" height="26" fill="#ffe2e2" stroke="#333"/>
+  <rect x="42" y="70" width="132" height="26" fill="#cfe3ff" stroke="#333"/>
+  <rect x="174" y="70" width="22" height="26" fill="#fff6cc" stroke="#333"/>
+  <text x="31" y="88" text-anchor="middle" font-family="monospace" fill="#222">0</text>
+  <text x="53" y="88" text-anchor="middle" font-family="monospace" fill="#222">1</text>
+  <text x="75" y="88" text-anchor="middle" font-family="monospace" fill="#222">0</text>
+  <text x="97" y="88" text-anchor="middle" font-family="monospace" fill="#222">1</text>
+  <text x="119" y="88" text-anchor="middle" font-family="monospace" fill="#222">1</text>
+  <text x="141" y="88" text-anchor="middle" font-family="monospace" fill="#222">0</text>
+  <text x="163" y="88" text-anchor="middle" font-family="monospace" fill="#222">0</text>
+  <text x="185" y="88" text-anchor="middle" font-family="monospace" fill="#222">0</text>
+  <text x="31" y="112" text-anchor="middle" font-size="11" fill="#222">種類</text>
+  <text x="108" y="112" text-anchor="middle" font-size="11" fill="#222">量子化値</text>
+  <text x="185" y="112" text-anchor="middle" font-size="11" fill="#222">M</text>
+  <text x="108" y="130" text-anchor="middle" font-family="monospace" font-size="11" fill="#444">0x58</text>
+  <text x="304" y="64" text-anchor="middle" font-size="10" fill="#666">1</text>
+  <rect x="216" y="70" width="110" height="26" fill="#d6f0d0" stroke="#333"/>
+  <rect x="326" y="70" width="44" height="26" fill="#eadcff" stroke="#333"/>
+  <rect x="370" y="70" width="22" height="26" fill="#e8e8e8" stroke="#333"/>
+  <text x="227" y="88" text-anchor="middle" font-family="monospace" fill="#222">0</text>
+  <text x="249" y="88" text-anchor="middle" font-family="monospace" fill="#222">1</text>
+  <text x="271" y="88" text-anchor="middle" font-family="monospace" fill="#222">0</text>
+  <text x="293" y="88" text-anchor="middle" font-family="monospace" fill="#222">0</text>
+  <text x="315" y="88" text-anchor="middle" font-family="monospace" fill="#222">0</text>
+  <text x="337" y="88" text-anchor="middle" font-family="monospace" fill="#222">1</text>
+  <text x="359" y="88" text-anchor="middle" font-family="monospace" fill="#222">1</text>
+  <text x="381" y="88" text-anchor="middle" font-family="monospace" fill="#222">0</text>
+  <text x="271" y="112" text-anchor="middle" font-size="11" fill="#222">版</text>
+  <text x="348" y="112" text-anchor="middle" font-size="11" fill="#222">P</text>
+  <text x="381" y="112" text-anchor="middle" font-size="11" fill="#222">I</text>
+  <text x="304" y="130" text-anchor="middle" font-family="monospace" font-size="11" fill="#444">0x46</text>
+  <rect x="412" y="70" width="44" height="26" fill="#ffe2b8" stroke="#333"/>
+  <text x="434" y="88" text-anchor="middle" font-family="monospace" fill="#222">03</text>
+  <text x="434" y="64" text-anchor="middle" font-size="10" fill="#666">2</text>
+  <text x="434" y="112" text-anchor="middle" font-size="10" fill="#222">縦</text>
+  <rect x="456" y="70" width="44" height="26" fill="#ffe2b8" stroke="#333"/>
+  <text x="478" y="88" text-anchor="middle" font-family="monospace" fill="#222">04</text>
+  <text x="478" y="64" text-anchor="middle" font-size="10" fill="#666">3</text>
+  <text x="478" y="112" text-anchor="middle" font-size="10" fill="#222">横</text>
+  <rect x="500" y="70" width="44" height="26" fill="#ffe2b8" stroke="#333"/>
+  <text x="522" y="88" text-anchor="middle" font-family="monospace" fill="#222">03</text>
+  <text x="522" y="64" text-anchor="middle" font-size="10" fill="#666">4</text>
+  <text x="522" y="112" text-anchor="middle" font-size="10" fill="#222">表示縦</text>
+  <rect x="544" y="70" width="44" height="26" fill="#ffe2b8" stroke="#333"/>
+  <text x="566" y="88" text-anchor="middle" font-family="monospace" fill="#222">04</text>
+  <text x="566" y="64" text-anchor="middle" font-size="10" fill="#666">5</text>
+  <text x="566" y="112" text-anchor="middle" font-size="10" fill="#222">表示横</text>
+  <rect x="588" y="70" width="44" height="26" fill="#cfe3ff" stroke="#333"/>
+  <text x="610" y="88" text-anchor="middle" font-family="monospace" fill="#222">22</text>
+  <text x="610" y="64" text-anchor="middle" font-size="10" fill="#666">6</text>
+  <rect x="632" y="70" width="44" height="26" fill="#cfe3ff" stroke="#333"/>
+  <text x="654" y="88" text-anchor="middle" font-family="monospace" fill="#222">6a</text>
+  <text x="654" y="64" text-anchor="middle" font-size="10" fill="#666">7</text>
+  <rect x="676" y="70" width="44" height="26" fill="#cfe3ff" stroke="#333"/>
+  <text x="698" y="88" text-anchor="middle" font-family="monospace" fill="#222">e8</text>
+  <text x="698" y="64" text-anchor="middle" font-size="10" fill="#666">8</text>
+  <text x="654" y="112" text-anchor="middle" font-size="11" fill="#222">範囲符号の始まり</text>
+  <text x="726" y="88" fill="#666">…</text>
+  <text x="500" y="130" text-anchor="middle" font-size="11" fill="#444">マクロブロック (16x16) の数</text>
+  <text x="20" y="164" fill="#333" font-size="11.5">0x58: 種類 0 (キーフレーム)、量子化値 101100 = 44、M (MultiStream) 0 = 区画は 1 つ</text>
+  <text x="20" y="184" fill="#333" font-size="11.5">0x46: 版 01000 = 8 (VP6.2)、P (プロファイル) 11 = 3 (Advanced)、I (インターレース) 0</text>
+  <text x="20" y="204" fill="#333" font-size="11.5">M が 1 か、プロファイルが 0 (Simple) なら、ここに 2 バイトの「2 つ目の区画の位置」が入る (この例には無い)</text>
+  <text x="20" y="224" fill="#333" font-size="11.5">03 04 03 04: 縦 3・横 4 マクロブロック = 48x64 画素。表示も同じ大きさ</text>
+  <text x="20" y="244" fill="#333" font-size="11.5">22 6a e8 …: ここから範囲符号 (BoolCoder) で符号化された部分。IO_VP6 は最初の 24 ビットを code_word として表示する</text>
+  <text x="20" y="276" fill="#333" font-weight="bold">キーフレームでないとき (sample.vp6 の 2 枚目、0xd8)</text>
+  <rect x="20" y="288" width="22" height="26" fill="#ffe2e2" stroke="#333"/>
+  <rect x="42" y="288" width="132" height="26" fill="#cfe3ff" stroke="#333"/>
+  <rect x="174" y="288" width="22" height="26" fill="#fff6cc" stroke="#333"/>
+  <text x="31" y="306" text-anchor="middle" font-family="monospace" fill="#222">1</text>
+  <text x="53" y="306" text-anchor="middle" font-family="monospace" fill="#222">1</text>
+  <text x="75" y="306" text-anchor="middle" font-family="monospace" fill="#222">0</text>
+  <text x="97" y="306" text-anchor="middle" font-family="monospace" fill="#222">1</text>
+  <text x="119" y="306" text-anchor="middle" font-family="monospace" fill="#222">1</text>
+  <text x="141" y="306" text-anchor="middle" font-family="monospace" fill="#222">0</text>
+  <text x="163" y="306" text-anchor="middle" font-family="monospace" fill="#222">0</text>
+  <text x="185" y="306" text-anchor="middle" font-family="monospace" fill="#222">0</text>
+  <text x="212" y="298" fill="#333" font-size="11.5">種類 1、量子化値 44、M 0。この後すぐ範囲符号の部分になる</text>
+  <text x="212" y="316" fill="#333" font-size="11.5">(M が 1 か Simple なら、先に 2 バイトの「2 つ目の区画の位置」)</text>
+</svg>

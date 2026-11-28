@@ -102,7 +102,7 @@ SWF の VideoFrame タグでは、この切り取り量のバイトがありま�
 % php sample/vp6dump.php -f sample.vp6
 --- EA container
 ## name:MVhd len:24
-MVhd: width:64 height:48 numFrames:8 largest:225 rate=1/12
+MVhd: width:64 height:48 numFrames:8 largest:225 rate=12/1
 ## name:MV0K len:210
 ## name:MV0F len:143
 (中略)
@@ -117,7 +117,7 @@ frameType:1 quantizer:44 separated_coeff:0
 (以下略)
 ```
 
-`len` は 8 バイトのチャンクヘッダを除いた中身の大きさです。`rate=1/12` については、レベル 3 の「MVhd」を見てください。
+`len` は 8 バイトのチャンクヘッダを除いた中身の大きさです。`rate=12/1` は 12 fps です (レベル 3 の「MVhd」)。
 
 # レベル 3: 詳細
 
@@ -171,11 +171,11 @@ frameType:1 quantizer:44 separated_coeff:0
 | 6 | 2 | 高さ | `height` |
 | 8 | 4 | フレーム数 | `numFrames` |
 | 12 | 4 | 最大のチャンクの大きさ | `largest` |
-| 16 | 4 | フレームレートの rate (1 秒あたりの刻みの数) | `rate=` の分母 |
-| 20 | 4 | フレームレートの scale | `rate=` の分子 |
+| 16 | 4 | フレームレートの rate (1 秒あたりの刻みの数) | `rate=` の分子 |
+| 20 | 4 | フレームレートの scale | `rate=` の分母 |
 
 フレームレートは rate ÷ scale です。`sample.vp6` は 12 と 1 なので 12 fps で、ffmpeg (`ffprobe`) も 12 fps と読みます。
-IO_VP6 は 16 バイト目を分母、20 バイト目を分子として `rate=1/12` と表示します。これは 1 フレームの時間 (1/12 秒) で、フレームレートはその逆数です。
+IO_VP6 は `rate=<16 バイト目>/<20 バイト目>` と表示するので、`sample.vp6` は `rate=12/1` です。
 MultimediaWiki は 16 バイト目を「denominator, rate」、20 バイト目を「numerator, scale」と書いています。1 刻みの時間 (scale ÷ rate 秒) の分母・分子という意味で、ffmpeg も 16 バイト目をタイムベースの分母として読みます。
 
 # レベル 4: 実務

@@ -48,7 +48,7 @@
 | 幅、高さ | 2, 2 | `width`, `height` |
 | フレーム数 | 4 | `numFrames` |
 | 最大チャンクサイズ | 4 | `largest` |
-| フレームレートの分母、分子 | 4, 4 | `rate=分子/分母` |
+| フレームレートの rate、scale | 4, 4 | `rate=<rate>/<scale>` (フレームレートは rate ÷ scale) |
 
 `is_ea()` は先頭 4 バイトが `MVhd` か `AVP6` かで判定します。
 

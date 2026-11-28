@@ -13,7 +13,10 @@ VP6 フレームはキーフレームのヘッダから範囲デコーダーの�
 
 PHP 5.6 以降と IO_Bit (`^4.0`) が必要です。
 
+yoya/io_vp6 は Packagist に登録されていないので、Composer ではリポジトリを指定してから入れます。
+
 ```
+% composer config repositories.io_vp6 vcs https://github.com/yoya/IO_VP6
 % composer require yoya/io_vp6
 ```
 

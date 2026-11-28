@@ -11,6 +11,7 @@
 ### リンク
 
 - [GitHub リポジトリ](https://github.com/yoya/IO_VP6)
+- [Packagist (yoya/io_vp6)](https://packagist.org/packages/yoya/io_vp6)
 
 ---
 

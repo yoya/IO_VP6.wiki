@@ -232,7 +232,7 @@ VP6 のデータを読むプログラムでは、次の点に気を付けます�
 | `ffprobe -show_packets in.vp6` | フレームごとの大きさとキーフレームかどうか |
 | `ffmpeg -i in.vp6 out.y4m` | 復号する (VP6 の符号化はできない) |
 | `xxd in.vp6` | バイト列をそのまま見る |
-| `php sample/vp6dump.php -f in.vp6` | IO_VP6 でチャンクとフレームのヘッダを出す |
+| `php sample/vp6dump.php -f in.vp6` | IO_VP6 でチャンクとフレームのヘッダを出す (`-h` でバイト列も) |
 
 ## 仕様
 

@@ -234,6 +234,14 @@ VP6 のデータを読むプログラムでは、次の点に気を付けます�
 | `xxd in.vp6` | バイト列をそのまま見る |
 | `php sample/vp6dump.php -f in.vp6` | IO_VP6 でチャンクとフレームのヘッダを出す (`-h` でバイト列も) |
 
+## 係数パーティションの位置欄が現れる二つの条件
+
+キーフレームの先頭 2 バイトを読んだ後、`separated_coeff` が立っている場合、または `filter_header == 0` の場合には、次に 16 bit big-endian のオフセット欄が入る。`key_coeff.vp6` の格納値は `00 10`。`key_nofilter.vp6` は後者の条件を踏み、格納値は `01 02`。生成コードで先頭 2 バイト分を引いた値はそれぞれ 14 と 256。
+
+判定を `separated_coeff` の片側だけにすると、後者では `01 02` をマクロブロック行数・列数として読んでしまう。同じライブラリが扱う EA コンテナのチャンクサイズは little-endian。外側のバイト順をこの欄に引き継がない。
+
+[テストデータ生成コード](https://github.com/yoya/IO_VP6/blob/master/tests/data/make.php) · [テストの期待値](https://github.com/yoya/IO_VP6/blob/master/tests/run.php)
+
 ## 仕様
 
 - [On2 VP6](https://wiki.multimedia.cx/index.php/On2_VP6) (MultimediaWiki。On2 の仕様書へのリンクもある)

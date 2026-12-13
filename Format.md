@@ -10,8 +10,8 @@ IO_VP6 での読み方は [[設計|Design]] と [[利用方|Usage]] にありま
 |---|---|---|
 | 1. 入門 | Flash の動画やゲームの動画を見たことがある人 | VP6 とは何か、全体の形 |
 | 2. 基礎 | バイナリを読んでみたい人 | EA のチャンク、FLV・SWF の包み方、実際のバイト列 |
-| 3. 詳細 | パーサを書く・直す人 | フレームヘッダのフィールド、MVhd のフィールド |
-| 4. 実務 | 実際のファイルを扱う人 | 仕様書と実装の違い、上下の向き、落とし穴、道具 |
+| 3. 詳細 | パーサを書く・直す人 | フレームヘッダのフィールド、MVhd のフィールド、識別子・版・プロファイル・符号化モード・DCT トークンの全一覧、範囲符号の中のヘッダ、特別な値 |
+| 4. 実務 | 実際のファイルを扱う人 | 仕様書と実装の違い、資料の誤り、上下の向き、落とし穴、脆弱性、道具、うんちく |
 
 ffmpeg には VP6 の符号化器が無いので、例には [Flapp](https://github.com/yoya/Flapp) のテスト用に作られた VP6 の FLV (`tools/assets/video-vp6.flv`、64x48 で 8 フレーム) を使います。
 `sample.vp6` は、その 8 フレームを取り出して EA VP6 コンテナに入れ直した 1295 バイトのファイルです (ffmpeg で 8 フレームとも復号できることを確かめています)。
@@ -178,6 +178,155 @@ frameType:1 quantizer:44 separated_coeff:0
 IO_VP6 は `rate=<16 バイト目>/<20 バイト目>` と表示するので、`sample.vp6` は `rate=12/1` です。
 MultimediaWiki は 16 バイト目を「denominator, rate」、20 バイト目を「numerator, scale」と書いています。1 刻みの時間 (scale ÷ rate 秒) の分母・分子という意味で、ffmpeg も 16 バイト目をタイムベースの分母として読みます。
 
+## VP6 を表す識別子の全一覧
+
+入れ物ごとに、VP6 を表す値は次のとおりです。
+
+| 入れ物 | 値 | 意味 | 出典 | IO_VP6 |
+|---|---|---|---|---|
+| FLV (VideoTagHeader の CodecID、4 ビット) | 2 | Sorenson H.263 | FLV 仕様 10.1 版 | 扱わない |
+| | 3 | Screen video | 同 | 扱わない |
+| | 4 | On2 VP6 | 同 | 中身のフレームは読める (切り取り量の 1 バイトは除いて渡す) |
+| | 5 | On2 VP6 with alpha channel | 同 | 同上 (アルファの位置 3 バイトも除く) |
+| | 6 | Screen video version 2 | 同 | 扱わない |
+| | 7 | AVC | 同 | 扱わない |
+| SWF (DefineVideoStream の CodecID、1 バイト) | 4 | VP6 (SWF 8 以降) | SWF 仕様 19 版 | 同上 |
+| | 5 | VP6 video with alpha channel (SWF 8 以降) | 同 | 同上 |
+| F4V の media type | `VP6F` `VP6A` `VP60` `VP61` `VP62` | On2 VP6 | FLV 仕様 10.1 版 | 扱わない |
+| AVI の FourCC | `VP60` `VP61` `VP62` | VP6 (ffmpeg のコーデック名 `vp6`。上下が逆) | ffmpeg `riff.c` | 扱わない |
+| | `VP6F` `FLV4` | VP6 の Flash 版 (`vp6f`) | 同 | 扱わない |
+| | `VP6A` | アルファ付き (`vp6a`) | 同 | 扱わない |
+| EA のチャンク | `MVhd` `MV0K` `MV0F` | 映像のヘッダ、キーフレーム、それ以外のフレーム | ffmpeg `electronicarts.c`、MultimediaWiki | 読む |
+| | `AVhd` `AV0K` `AV0F` | アルファの面のヘッダとフレーム | ffmpeg `electronicarts.c` | 読む (`getFrames(true)`) |
+| | `AVP6` | アルファ付きのファイルの先頭 | 同 | `has_alpha` にする |
+| `MVhd` の先頭 4 バイト | `vp60` | コーデック | IO_VP6 | これ以外は `Exception` |
+
+EA のファイルには VP6 以外の映像 (`kVGT`、`MADk`、`MPCh`、`MVIh` などで始まるもの) もあり、ffmpeg は同じ demuxer (`electronicarts.c`) で扱います。IO_VP6 が EA VP6 コンテナと見なすのは、先頭が `MVhd` か `AVP6` のものだけです。
+
+## 版とプロファイル
+
+キーフレームの 2 バイト目の値です。
+
+| 欄 | 値 | 仕様書の意味 | ffmpeg | IO_VP6 |
+|---|---|---|---|---|
+| `Vp3VersionNo` (5 ビット) | 0〜5 | 定義なし | 読む (8 より大きいかだけを見る) | 読む |
+| | 6 | VP6.0 | 読む | 読む |
+| | 7 | VP6.1 | 読む | 読む |
+| | 8 | VP6.2。`PredictionFilterAlpha` などの欄が増える | 読む | 読む |
+| | 9〜31 | 定義なし | 不正として捨てる | 読むのをやめる |
+| `VpProfile` (2 ビット) | 0 | Simple。2 つ目の区画を必ず使い、ループフィルタとバイキュービック補間を使わない | `filter_header` が 0 | `filter_header:0` |
+| | 1, 2 | 定義なし | 0 でない値として Advanced と同じに扱う | そのまま表示 |
+| | 3 | Advanced | 0 でない値 (ffmpeg はビットを動かさず `buf[1] & 0x06` で持つので 6) | `filter_header:3` |
+| 予約 (1 ビット) | 0 | 仕様書は「いつも 0、意味は無いが読み飛ばす」 | 1 ならインターレース | 1 なら読むのをやめる |
+
+MultimediaWiki の On2 VP6 のページは、この版の値を「6 = VP60/61、7 = VP60 (Electronic Arts)、8 = VP62」と書いていて、仕様書 (6, 7, 8 がそれぞれ VP6.0, VP6.1, VP6.2) と違います。同じページは、先頭バイトの最下位ビット (仕様書の `MultiStream`) を「0 = VP61/62、1 = VP60」の印としています。このページは仕様書の名前に従います。
+
+`tests/data/key_coeff.vp6` は版 6 (VP6.0) で、2 バイト目は `36` です。`key_nofilter.vp6` は版 0 で、IO_VP6 も ffmpeg も拒まずに読み進めます。
+
+![キーフレームの区画の並び](https://raw.githubusercontent.com/wiki/yoya/IO_VP6/images/vp6-partitions.svg)
+
+```
+% php sample/vp6dump.php -f tests/data/key_coeff.vp6
+--- EA container
+--- VP6 code
+[0]
+frameType:0 quantizer:63 separated_coeff:1
+sub_version:6 filter_header:3 interlace:0
+coeff_offset:14
+rows:1 cols:1 disp_rows:1 disp_cols:1
+range_decoder (code_word:0xffffff)
+```
+
+## 範囲符号の中のヘッダ
+
+ヘッダの残りは、1 つ目の区画の範囲符号 (BoolCoder) の中にあります。`b(n)` は確率 1/2 で符号化した n ビットです (仕様書の Table 1〜3)。IO_VP6 はここを読みません。
+
+| フレーム | 欄 | 大きさ | 現れる条件 | 内容 |
+|---|---|---|---|---|
+| キー | `ScalingMode` | b(2) | いつも | 表示の大きさへの拡大縮小の方法。仕様書は MAINTAIN_ASPECT_RATIO、SCALE_TO_FIT、CENTER、OTHER の 4 つを挙げるが、値との対応は書いていない。ffmpeg は読み捨てる |
+| それ以外 | `RefreshGoldenFrame` | b(1) | いつも | 1 なら、このフレームを新しいゴールデンフレームにする |
+| それ以外 | `UseLoopFilter` | b(1) | Advanced | 1 ならループフィルタを使う |
+| それ以外 | `LoopFilterSelector` | b(1) | `UseLoopFilter` が 1 | 0 基本のフィルタ、1 デリンギング付き。仕様書は 1 を定義しておらず、0 にしなければならないとしている |
+| 両方 | `AutoSelectPMFlag` | b(1) | Advanced (それ以外のフレームでは、さらに VP6.2 のとき) | 1 なら補間フィルタを自動で選ぶ |
+| 両方 | `PredictionFilterVarThresh` | b(5) | `AutoSelectPMFlag` が 1 | 分散のしきい値。0 ならいつもバイキュービック |
+| 両方 | `PredictionFilterMvSizeThresh` | b(3) | `AutoSelectPMFlag` が 1 | 動きベクトルの大きさのしきい値。(1 << (値 − 1)) 画素まで |
+| 両方 | `BiCubicOrBiLinearFiltFlag` | b(1) | `AutoSelectPMFlag` が 0 | 0 バイリニア、1 バイキュービック |
+| 両方 | `PredictionFilterAlpha` | b(4) | VP6.2 | バイキュービックのフィルタ係数の表の番号 |
+| 両方 | `UseHuffman` | b(1) | いつも | 2 つ目の区画の符号。0 BoolCoder、1 Huffman |
+
+ffmpeg は、版が 8 未満のとき分散のしきい値を 5 ビット左に動かし、`PredictionFilterAlpha` が無いときは 16 番の係数を使います。
+
+## 符号化モードの全一覧
+
+![マクロブロックの 10 の符号化モード](https://raw.githubusercontent.com/wiki/yoya/IO_VP6/images/vp6-mb-modes.svg)
+
+キーフレームでないフレームでは、マクロブロック (輝度 16x16 と色差 8x8 が 2 つ。YUV 4:2:0) ごとに次の 10 のモードのどれかを送ります。番号は ffmpeg の `VP56mb` の値で、仕様書の Table 4 の並びと同じです。
+
+| 番号 | 仕様書の名前 | 予測に使うフレーム | 動きベクトル |
+|---|---|---|---|
+| 0 | `CODE_INTER_NO_MV` | 直前のフレーム | (0,0) |
+| 1 | `CODE_INTRA` | なし | なし |
+| 2 | `CODE_INTER_PLUS_MV` | 直前のフレーム | 新しく送る |
+| 3 | `CODE_INTER_NEAREST_MV` | 直前のフレーム | Nearest のブロックと同じ |
+| 4 | `CODE_INTER_NEAR_MV` | 直前のフレーム | Near のブロックと同じ |
+| 5 | `CODE_USING_GOLDEN` | ゴールデンフレーム | (0,0) |
+| 6 | `CODE_GOLDEN_MV` | ゴールデンフレーム | 新しく送る |
+| 7 | `CODE_INTER_FOURMV` | 直前のフレーム | 輝度の 4 つの 8x8 ブロックごと |
+| 8 | `CODE_GOLD_NEAREST_MV` | ゴールデンフレーム | Nearest のブロックと同じ |
+| 9 | `CODE_GOLD_NEAR_MV` | ゴールデンフレーム | Near のブロックと同じ |
+
+キーフレームではどのマクロブロックも `CODE_INTRA` なので、モードは送りません。ゴールデンフレームは、既定では最後に復号したキーフレームで、`RefreshGoldenFrame` が 1 のフレームで入れ替わります。MultimediaWiki は、ゴールデンフレームを「bookmarked frame」と呼んでいます。
+
+## DCT トークンの全一覧
+
+![DCT 係数のトークン](https://raw.githubusercontent.com/wiki/yoya/IO_VP6/images/vp6-tokens.svg)
+
+量子化した DCT 係数 (12 ビットと符号、−2048〜2047) は、次の 12 のトークンで表します (仕様書の Table 18)。Extra Bits は大きさの上位ビットから送り、最後の 1 ビットが符号です。
+
+| 番号 | トークン | 値の絶対値 | Extra Bits (符号を含む) | BoolCoder での Extra Bits の確率 |
+|---|---|---|---|---|
+| 0 | `ZERO_TOKEN` | 0 | 0 | |
+| 1 | `ONE_TOKEN` | 1 | 1 | B(128) |
+| 2 | `TWO_TOKEN` | 2 | 1 | B(128) |
+| 3 | `THREE_TOKEN` | 3 | 1 | B(128) |
+| 4 | `FOUR_TOKEN` | 4 | 1 | B(128) |
+| 5 | `DCT_VAL_CATEGORY1` | 5〜6 | 2 | B(159), B(128) |
+| 6 | `DCT_VAL_CATEGORY2` | 7〜10 | 3 | B(165), B(145), B(128) |
+| 7 | `DCT_VAL_CATEGORY3` | 11〜18 | 4 | B(173), B(148), B(140), B(128) |
+| 8 | `DCT_VAL_CATEGORY4` | 19〜34 | 5 | B(176), B(155), B(140), B(135), B(128) |
+| 9 | `DCT_VAL_CATEGORY5` | 35〜66 | 6 | B(180), B(157), B(141), B(134), B(130), B(128) |
+| 10 | `DCT_VAL_CATEGORY6` | 67〜2114 | 12 | B(254), B(254), B(243), B(230), B(196), B(177), B(153), B(140), B(133), B(129), B(128) |
+| 11 | `DCT_EOB_TOKEN` | (値なし) | | |
+
+ffmpeg の `ff_vp56_coeff_bias` (`0, 1, 2, 3, 4, 5, 7, 11, 19, 35, 67`) は、この表の最小値の列と同じです。Huffman で符号化するときは、Extra Bits を確率なしの生のビットで送ります。
+
+ZERO と EOB は、場所と符号によって次のように意味が増えます (仕様書の Table 19)。
+
+| トークン | 場所 | 意味 |
+|---|---|---|
+| ZERO | DC (BoolCoder) | この係数が 0 |
+| ZERO | DC (Huffman) | この係数が 0。Extra Bits で、同じ面 (plane) の続くブロックのうち DC が 0 のものの数 (ラン) も表す |
+| ZERO | AC | この係数が 0。Extra Bits で、走査順に続く 0 の係数の数も表す |
+| EOB | DC | 使えない |
+| EOB | 最初の AC (Huffman) | このブロックの AC がすべて 0。Extra Bits で、同じ面の続くブロックのうち AC がすべて 0 のものの数も表す |
+| EOB | それ以外の AC | この係数と、走査順でその後の係数がすべて 0 |
+
+## 特別な値
+
+| 値 | 意味 |
+|---|---|
+| 先頭ビット 0 | キーフレーム。ffmpeg と IO_VP6 は最上位ビット (`buf[0] & 0x80`) で見分ける |
+| `DctQMask` 63 | いちばん細かい量子化。0 がいちばん粗い (64 段) |
+| `Vp3VersionNo` 6, 7, 8 | VP6.0、VP6.1、VP6.2。8 より大きい値は ffmpeg と IO_VP6 が拒む |
+| `VpProfile` 0 | Simple。このときは `MultiStream` が 0 でも `Buff2Offset` がある |
+| `Buff2Offset` | フレームの先頭から 2 つ目の区画までのバイト数。ビッグエンディアン。ffmpeg は読み進めた 2 バイト分を引いた値を持ち、IO_VP6 も 2 を引いた値を `coeff_offset` に入れる |
+| 縦横の数 0 | 不正。ffmpeg は `Invalid size` で拒み、IO_VP6 は範囲復号器の初期値を読まずにやめる |
+| 範囲復号器の初期値 | ffmpeg は 3 バイト (24 ビット、ビッグエンディアン) を読んでから始める。MultimediaWiki は最初の 2 バイトを読み、範囲を 0xff00 から始める書き方 |
+| ノードの確率 0 | 禁止。確率は 1〜255 (255 がほぼ 1) |
+| EA のチャンクの大きさ < 8 | 不正。ffmpeg も IO_VP6 もそこで止まる |
+| `MVhd` の rate・scale が 0 以下 | ffmpeg は `Timebase is invalid` で拒む。IO_VP6 は表示するだけ |
+| アルファの位置 (`OffsetToAlpha`) | 3 バイト、ビッグエンディアン。FLV では切り取り量の後、SWF ではパケットの先頭 |
+
 # レベル 4: 実務
 
 ## 仕様どおりの読み方
@@ -196,7 +345,19 @@ On2 は 2006 年 8 月付けの「VP6 Bitstream & Decoder Specification」(1.02 
 
 - 仕様書の表は、縦横の数を 8x8 ブロック単位の範囲符号 (`b(8)`) としていますが、ffmpeg と実際のデータでは、範囲符号の前に置いた生の 1 バイトずつで、16x16 のマクロブロック単位です。`sample.vp6` の `03 04` は 48x64 画素です。
 - 仕様書では予約のビットを、ffmpeg はインターレースのフラグとして使います。IO_VP6 はインターレースのフレームを読みません。
-- ffmpeg は `Vp3VersionNo` が 8 より大きいフレームを不正とし、IO_VP6 も同じく読むのをやめます。
+- ffmpeg は `Vp3VersionNo` が 8 より大きいフレームを不正とし、IO_VP6 も同じく読むのをやめます。8 以下なら、定義の無い 0〜5 もどちらも拒みません。
+- `Buff2Offset` は、仕様書の表では「`MultiStream` が 1 か Simple のとき」にあるとし、同じ節の説明文では「`MultiStream` が 2 つの区画を示すときだけ」としていて、仕様書の中で食い違っています。ffmpeg と IO_VP6 は表の条件で読みます。
+- EA のチャンクの大きさは、ffmpeg ではビッグエンディアンのファイルも読めます (最初のチャンクの大きさをバイト順を入れ替えた値と比べて決める)。IO_VP6 はリトルエンディアンだけを読みます。
+- MultimediaWiki は `MVhd` の先頭 4 バイトを「無視される。`VP60` のこともある」としていて、ffmpeg も読み飛ばします。IO_VP6 は `vp60` (小文字) でなければ `Exception` にします (`tests/data/ea_badcodec.vp6` は `vp61`)。
+
+## 資料の誤り
+
+- 仕様書の Table 18 の後の説明は、Extra Bits の確率を「table 1 の最後の列」と書いていますが、その列があるのは Table 18 です。
+- 仕様書の Table 19 には「( see figure x)」と、図の番号が埋まっていない箇所が 2 つあります。
+- 仕様書の `DCT_VAL_CATEGORY6` は Extra Bits が 12 ビットなのに、確率は 11 個しか並んでいません。
+- SWF 仕様 19 版は、VP6 の色を「YUV 4:2:2」で持つと書いていますが、VP6 の仕様書は YUV 4:2:0 とし、ffmpeg も 4:2:0 (`yuv420p`) で出力します。
+- SWF 仕様 19 版は、VP6 の節の冒頭で「SWF 6 以降」が VP6 に対応するとし、DefineVideoStream の CodecID の欄では 4 と 5 を「SWF 8 以降だけ」としています。
+- SWF 仕様 19 版の `VerticalAdjustment` の説明は、高さから引くのに「rightmost pixels」が切られると書いています (`HorizontalAdjustment` の説明の写し)。
 
 ## 上下の向き
 
@@ -224,6 +385,17 @@ VP6 のデータを読むプログラムでは、次の点に気を付けます�
 - 縦横の数の 0 や大きな値をそのまま画像の確保に使わないようにします (ffmpeg も IO_VP6 も 0 を拒みます)。
 - 途中から始まるデータでは、キーフレームより前の差分フレームは、参照する画像が無いので捨てます。
 
+## 脆弱性
+
+VP6 の復号器には、細工したデータで範囲外を読み書きする脆弱性が報告されています。
+
+| CVE | 対象 | 内容 |
+|---|---|---|
+| [CVE-2010-1523](https://nvd.nist.gov/vuln/detail/CVE-2010-1523) | Winamp の VP6 コーデック (`vp6.w5s`)、5.59 Beta build 3033 より前 | ヒープのバッファオーバーフロー。細工した VP6 のファイルやストリームで任意のコードを実行されうる |
+| [CVE-2011-4353](https://nvd.nist.gov/vuln/detail/CVE-2011-4353) | FFmpeg 0.8.8 より前などと Libav の `vp5_parse_coeff`、`vp6_parse_coeff` など | 細工した VP5・VP6 のストリームで範囲外を読み、サービス不能になる |
+
+IO_VP6 は範囲符号の中を読まないので、これらの関数に当たる処理はありません。
+
 ## 道具
 
 | 道具 | 使い方 |
@@ -242,10 +414,20 @@ VP6 のデータを読むプログラムでは、次の点に気を付けます�
 
 [テストデータ生成コード](https://github.com/yoya/IO_VP6/blob/master/tests/data/make.php) · [テストの期待値](https://github.com/yoya/IO_VP6/blob/master/tests/run.php)
 
+## うんちく
+
+- SWF 仕様は VP6 を「On2 Truemotion VP6」と呼び、再生できるのは Flash Player 8 以降としています。
+- 仕様書の版の欄の名前は、VP6 なのに `Vp3VersionNo` です。MultimediaWiki によれば、VP6 の逆 DCT も VP3 と同じか、少し変えたものです。
+- アルファ付き VP6 では、2 本目のストリームの Y にアルファを入れ、U と V は 0 にします。復号するときも 2 本目の U と V は使いません (SWF 仕様)。
+- MultimediaWiki によれば、初期のオープンソースの実装 libvp62 は、On2 の著作権侵害の主張を受けて表から消えました。
+- SWF の DefineVideoStream の `VideoFlagsDeblocking` は、0 パケットの値に従う、1 オフ、2 レベル 1、3〜5 は VP6 だけのレベル 2〜4 (デリンギング付きを含む)、6, 7 予約、の 3 ビットです。
+
 ## 仕様
 
+- On2 Technologies「VP6 Bitstream & Decoder Specification」1.02 版、2006 年 8 月 17 日 ([MultimediaWiki のミラー](http://multimedia.cx/mirror/vp6_format.pdf))。Table 1〜4, 18, 19 と 4〜7 章で確かめた
 - [On2 VP6](https://wiki.multimedia.cx/index.php/On2_VP6) (MultimediaWiki。On2 の仕様書へのリンクもある)
 - [Electronic Arts VP6](https://wiki.multimedia.cx/index.php/Electronic_Arts_VP6) (MultimediaWiki。`MVhd` など)
 - SWF File Format Specification 19 版 (Adobe。「On2 Truemotion VP6 bitstream format」の節に FLV・SWF での包み方)
-- Video File Format Specification 10 版 (Adobe。FLV の CodecID)
-- ffmpeg の `libavcodec/vp6.c` と `libavformat/electronicarts.c`
+- Video File Format Specification 10 版 (Adobe。FLV の CodecID。このページの CodecID と F4V の sample entry は 10.1 版で確かめた)
+- ffmpeg の `libavcodec/vp6.c` と `libavformat/electronicarts.c` (このページで確かめたのは e061d2c の版。ほかに `libavcodec/vp56.c`、`vp56.h`、`vp56data.c`、`vpx_rac.c`、`libavformat/riff.c`、`flvdec.c`)
+- [NVD](https://nvd.nist.gov/) (CVE の内容)

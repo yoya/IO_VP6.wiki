@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 360" width="780" height="360" font-family="sans-serif" font-size="12">
+  <rect width="780" height="360" fill="#fff"/>
+  <text x="20" y="26" font-size="15" font-weight="bold" fill="#222">キーフレームの区画 (パーティション) の並び</text>
+  <text x="20" y="46" fill="#666" font-size="11">バイト列は tests/data/key_coeff.vp6 の先頭。仕様書の Table 1, 2 と ffmpeg の vp6_parse_header による</text>
+  <!-- byte row -->
+  <g font-family="monospace" text-anchor="middle" fill="#222">
+    <rect x="20" y="70" width="60" height="30" fill="#ffe2e2" stroke="#333"/><text x="50" y="90">7f</text>
+    <rect x="80" y="70" width="60" height="30" fill="#cfe3ff" stroke="#333"/><text x="110" y="90">36</text>
+    <rect x="140" y="70" width="100" height="30" fill="#fff6cc" stroke="#333"/><text x="190" y="90">00 10</text>
+    <rect x="240" y="70" width="180" height="30" fill="#dff3df" stroke="#333"/><text x="330" y="90">01 01 01 01</text>
+    <rect x="420" y="70" width="340" height="30" fill="#efe6ff" stroke="#333"/><text x="590" y="90">ff ff ff ...</text>
+  </g>
+  <g font-size="11" fill="#333" text-anchor="middle">
+    <text x="50" y="118">0</text><text x="110" y="118">1</text><text x="190" y="118">2-3</text><text x="330" y="118">4-7</text><text x="590" y="118">8 から</text>
+  </g>
+  <g font-size="11" fill="#222">
+    <text x="20" y="140">0: FrameType 0 (キー)、</text>
+    <text x="20" y="156">DctQMask 63、MultiStream 1</text>
+    <text x="20" y="176">1: Vp3VersionNo 6、VpProfile 3、予約 0</text>
+    <text x="20" y="196">2-3: Buff2Offset 0x0010 = 16 (ビッグエンディアン)</text>
+    <text x="20" y="216">4-7: 縦横のマクロブロック数と、表示する縦横の数 (各 1 バイト)</text>
+    <text x="440" y="140">8 から: 1 つ目の区画 (BoolCoder)。</text>
+    <text x="440" y="156">ScalingMode、フィルタの設定、UseHuffman、</text>
+    <text x="440" y="172">マクロブロックの種類、動きベクトル</text>
+  </g>
+  <!-- whole frame -->
+  <text x="20" y="252" font-weight="bold" fill="#222">フレーム全体 (MultiStream が 1、または VpProfile が 0 (Simple) のとき)</text>
+  <rect x="20" y="264" width="110" height="34" fill="#ffe2e2" stroke="#333"/>
+  <text x="75" y="285" text-anchor="middle" fill="#222">ヘッダ</text>
+  <rect x="130" y="264" width="300" height="34" fill="#efe6ff" stroke="#333"/>
+  <text x="280" y="285" text-anchor="middle" fill="#222">1 つ目の区画: 種類・動きベクトル</text>
+  <rect x="430" y="264" width="330" height="34" fill="#dff3df" stroke="#333"/>
+  <text x="595" y="285" text-anchor="middle" fill="#222">2 つ目の区画: DCT 係数のトークン</text>
+  <path d="M215 100 L 215 124 L 425 124 L 425 256" fill="none" stroke="#c33" stroke-width="1.5"/>
+  <polygon points="425,264 420,254 430,254" fill="#c33"/>
+  <text x="448" y="236" font-size="11" fill="#c33">フレームの先頭から Buff2Offset バイト目</text>
+  <text x="20" y="324" font-size="11" fill="#444">2 つ目の区画の符号は UseHuffman で決まる (0 BoolCoder、1 Huffman)。1 つ目はいつも BoolCoder。</text>
+  <text x="20" y="342" font-size="11" fill="#444">区画が 1 つのときは、トークンも 1 つ目の区画の続きに BoolCoder で入る。key_coeff.vp6 は合成データで、2 つ目の区画の中身は無い。</text>
+</svg>

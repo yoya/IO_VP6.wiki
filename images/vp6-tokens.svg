@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 300" width="780" height="300" font-family="sans-serif" font-size="12">
+  <rect width="780" height="300" fill="#fff"/>
+  <text x="20" y="26" font-size="15" font-weight="bold" fill="#222">DCT 係数のトークン (12 種類) が表す値の範囲</text>
+  <text x="20" y="46" fill="#666" font-size="11">仕様書の Table 18。値は絶対値で、Extra Bits の最後の 1 ビットが符号。横幅は値の範囲の大きさではなく、トークンごとに等分</text>
+  <g font-family="monospace" font-size="11" text-anchor="middle" fill="#222">
+    <rect x="20" y="64" width="60" height="44" fill="#f2f2f2" stroke="#333"/><text x="50" y="82">0</text><text x="50" y="99">ZERO</text>
+    <rect x="80" y="64" width="60" height="44" fill="#cfe3ff" stroke="#333"/><text x="110" y="82">1</text><text x="110" y="99">ONE</text>
+    <rect x="140" y="64" width="60" height="44" fill="#cfe3ff" stroke="#333"/><text x="170" y="82">2</text><text x="170" y="99">TWO</text>
+    <rect x="200" y="64" width="60" height="44" fill="#cfe3ff" stroke="#333"/><text x="230" y="82">3</text><text x="230" y="99">THREE</text>
+    <rect x="260" y="64" width="60" height="44" fill="#cfe3ff" stroke="#333"/><text x="290" y="82">4</text><text x="290" y="99">FOUR</text>
+    <rect x="320" y="64" width="64" height="44" fill="#dff3df" stroke="#333"/><text x="352" y="82">5-6</text><text x="352" y="99">CAT1</text>
+    <rect x="384" y="64" width="64" height="44" fill="#dff3df" stroke="#333"/><text x="416" y="82">7-10</text><text x="416" y="99">CAT2</text>
+    <rect x="448" y="64" width="64" height="44" fill="#dff3df" stroke="#333"/><text x="480" y="82">11-18</text><text x="480" y="99">CAT3</text>
+    <rect x="512" y="64" width="64" height="44" fill="#dff3df" stroke="#333"/><text x="544" y="82">19-34</text><text x="544" y="99">CAT4</text>
+    <rect x="576" y="64" width="64" height="44" fill="#dff3df" stroke="#333"/><text x="608" y="82">35-66</text><text x="608" y="99">CAT5</text>
+    <rect x="640" y="64" width="70" height="44" fill="#ffe2e2" stroke="#333"/><text x="675" y="82">67-2114</text><text x="675" y="99">CAT6</text>
+    <rect x="710" y="64" width="50" height="44" fill="#efe6ff" stroke="#333"/><text x="735" y="82">-</text><text x="735" y="99">EOB</text>
+  </g>
+  <g font-size="11" fill="#333" text-anchor="middle">
+    <text x="50" y="126">0</text>
+    <text x="200" y="126">符号 1 ビット</text>
+    <text x="352" y="126">2</text><text x="416" y="126">3</text><text x="480" y="126">4</text>
+    <text x="544" y="126">5</text><text x="608" y="126">6</text><text x="675" y="126">12</text>
+  </g>
+  <text x="20" y="146" font-size="11" fill="#666">下の数は Extra Bits のビット数 (符号を含む)。ZERO は 0 で符号が無く、EOB は「ブロックの残りが 0」を表す</text>
+  <text x="20" y="180" font-weight="bold" fill="#222">例: -17 (仕様書の例)</text>
+  <g font-family="monospace" fill="#222" text-anchor="middle">
+    <rect x="20" y="192" width="150" height="30" fill="#dff3df" stroke="#333"/><text x="95" y="212">CAT3</text>
+    <rect x="170" y="192" width="40" height="30" fill="#fff6cc" stroke="#333"/><text x="190" y="212">1</text>
+    <rect x="210" y="192" width="40" height="30" fill="#fff6cc" stroke="#333"/><text x="230" y="212">1</text>
+    <rect x="250" y="192" width="40" height="30" fill="#fff6cc" stroke="#333"/><text x="270" y="212">0</text>
+    <rect x="290" y="192" width="40" height="30" fill="#ffe2e2" stroke="#333"/><text x="310" y="212">1</text>
+  </g>
+  <text x="350" y="204" font-size="11" fill="#333">大きさ 17 - 11 = 6 を上位ビットから 3 ビット (110)、</text>
+  <text x="350" y="220" font-size="11" fill="#333">最後に符号 1 (負)。4 ビットで 0xD</text>
+  <text x="20" y="256" font-size="11" fill="#444">BoolCoder では Extra Bits を表の確率 (CAT6 は B(254) から B(128) まで 11 個) で、Huffman では生のビットのまま送る。</text>
+  <text x="20" y="274" font-size="11" fill="#444">Huffman のとき、DC の ZERO と、最初の AC の EOB は、後ろに続くブロックの数 (ラン) も表す (Table 19)。</text>
+</svg>

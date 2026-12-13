@@ -37,8 +37,9 @@
 |---|---|
 | `MVhd`, `AVhd` | ヘッダ。`dump()` が中身を表示する |
 | `MV0K`, `MV0F` | 映像のフレーム。`getFrames()` で返す |
-| `AVP6` | アルファチャンネルがある印。`dump()` で `has_alpha` を true にする |
-| `AV0K`, `AV0F` など、それ以外 | `chunks` に持つだけ |
+| `AVP6` | アルファチャンネルがある印。`parse()` で `has_alpha` を true にする |
+| `AV0K`, `AV0F` | アルファチャンネルのフレーム。`getFrames(true)` で返す |
+| それ以外 | `chunks` に持つだけ |
 
 `MVhd` と `AVhd` の中身 (24 バイト、数値はリトルエンディアン):
 
@@ -64,7 +65,7 @@
 |---|---|
 | `chunks` | 1 つずつ `name` (4 文字), `data` (中身。8 バイトのヘッダを除く) |
 | `_trailing` | 最後のチャンクの後ろの、8 バイト未満の余り |
-| `getFrames()` の戻り値 | 1 つずつ `Data` (`MV0K`, `MV0F` の中身) |
+| `getFrames()` の戻り値 | 1 つずつ `Data` (`MV0K`, `MV0F` の中身。`getFrames(true)` では `AV0K`, `AV0F` の中身) |
 
 ## parse の流れ
 
@@ -94,6 +95,7 @@
 - `IO_VP6::parse()` で、サブバージョンが 8 より大きい、インターレース、縦横の数が 0: STDERR にメッセージを出して読むのをやめます (例外は投げません)。
 - `IO_VP6::parse()` で、データが途中で切れている: `IO_Bit_Exception` (`Exception` の子クラス)
 - `IO_VP6_EA::parse()` で、チャンクのサイズが残りより大きい: `Error: too long chunk size` と `Error: failed to parse chunk` を標準出力に出し、そこで読むのをやめます。それまでのチャンクは `chunks` に残り、戻り値は true です。
+- `IO_VP6_EA::parse()` で、チャンクのサイズが 8 より小さい: メッセージは出さず、そこで読むのをやめます。それまでのチャンクは `chunks` に残り、戻り値は true です。
 - `IO_VP6_EA::parse()` で、末尾の 8 バイト未満の余りはチャンクとしては読まず、`_trailing` に残します。
 - `IO_VP6_EA::dump()` で、`MVhd`, `AVhd` のコーデックが `vp60` でない: `Exception`
 - `IO_VP6::build()` で、`parse()` が例外で終わっていた、または書くのに要る値が null: `Exception`
@@ -103,9 +105,6 @@
 
 - 範囲デコーダーによる復号 (マクロブロック、動きベクトル、DCT 係数) と画像のデコードはありません。
 - キーフレーム以外は、先頭 1 バイトの値を表示するだけです。
-- EA コンテナのアルファチャンネルのフレーム (`AV0K`, `AV0F`) は `getFrames()` で返しません。
-- EA コンテナで、サイズが 8 より小さいチャンクは正しく扱えません (`build()` は例外を投げます)。
-- `IO_VP6_EA` の `has_alpha` は `parse()` では決まらず、`dump()` を呼んだときに設定されます。
 
 ## 参考
 
